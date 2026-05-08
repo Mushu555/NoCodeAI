@@ -1,11 +1,10 @@
 fastapi
 uvicorn[standard]
-SQLAlchemy
-asyncpg
-psycopg2-binary
 python-multipart
 scikit-learn
 xgboost
 pandas
+numpy
 joblib
+openpyxl
 python-dotenv

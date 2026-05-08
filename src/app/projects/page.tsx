@@ -2,16 +2,17 @@
 
 import Layout from '@/components/Layout';
 import { useEffect, useState } from 'react';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+import { useRouter } from 'next/navigation';
+import apiFetch from '@/lib/apiFetch';
 
 export default function ProjectsPage() {
+  const router = useRouter();
   const [projects, setProjects] = useState<any[]>([]);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
 
   useEffect(() => {
-    fetch(`${API_BASE}/projects`).then((r) => r.json()).then(setProjects).catch(() => setProjects([]));
+    apiFetch('/projects').then((r) => r.json()).then((d) => setProjects(Array.isArray(d) ? d : [])).catch(() => setProjects([]));
   }, []);
 
   async function createProject() {
@@ -19,7 +20,7 @@ export default function ProjectsPage() {
     const fd = new FormData();
     fd.append('name', name);
     fd.append('description', description);
-    const res = await fetch(`${API_BASE}/projects`, { method: 'POST', body: fd });
+    const res = await apiFetch('/projects', { method: 'POST', body: fd });
     const p = await res.json();
     setProjects((s) => [p, ...s]);
     setName(''); setDescription('');
@@ -27,7 +28,7 @@ export default function ProjectsPage() {
 
   async function deleteProject(id: string) {
     if (!confirm('Delete project?')) return;
-    await fetch(`${API_BASE}/projects/${id}`, { method: 'DELETE' });
+    await apiFetch(`/projects/${id}`, { method: 'DELETE' });
     setProjects((s) => s.filter((x) => x.id !== id));
   }
 
@@ -54,7 +55,13 @@ export default function ProjectsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200 dark:divide-gray-600">
-              {projects.map((project) => (
+              {projects.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="px-6 py-10 text-center text-gray-500 dark:text-gray-400">
+                    No projects yet. Create your first project above.
+                  </td>
+                </tr>
+              ) : projects.map((project) => (
                 <tr key={project.id}>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">{project.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -66,7 +73,7 @@ export default function ProjectsPage() {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">{project.updated ?? '-'}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                    <button className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 mr-4">Open</button>
+                    <button onClick={() => { localStorage.setItem('activeProject', JSON.stringify({ id: project.id, name: project.name })); router.push('/data-preprocessing'); }} className="text-blue-600 hover:text-blue-900 dark:text-blue-400 dark:hover:text-blue-300 mr-4">Open</button>
                     <button onClick={() => deleteProject(project.id)} className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300">Delete</button>
                   </td>
                 </tr>

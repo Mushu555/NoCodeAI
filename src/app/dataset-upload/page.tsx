@@ -3,8 +3,7 @@
 import Layout from '@/components/Layout';
 import { Upload } from 'lucide-react';
 import { useRef, useState } from 'react';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+import apiFetch from '@/lib/apiFetch';
 
 export default function DatasetUploadPage() {
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -26,7 +25,7 @@ export default function DatasetUploadPage() {
       fd.append('file', file);
       fd.append('name', file.name);
 
-      const res = await fetch(`${API_BASE}/datasets/upload`, { method: 'POST', body: fd });
+      const res = await apiFetch('/datasets/upload', { method: 'POST', body: fd });
       if (!res.ok) throw new Error('Upload failed');
       const data = await res.json();
       setMessage(`Uploaded: ${data.name}`);

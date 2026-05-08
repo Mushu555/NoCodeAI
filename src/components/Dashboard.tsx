@@ -57,15 +57,31 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg card-shadow">
           <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Model Performance Trends</h2>
-          <div className="bg-gray-100 dark:bg-gray-700 h-64 flex items-center justify-center rounded-lg">
-            <p className="text-gray-500 dark:text-gray-400">Model Performance Trends Chart</p>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={performanceData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="month" tick={{ fontSize: 12 }} />
+                <YAxis domain={[80, 100]} tick={{ fontSize: 12 }} />
+                <Tooltip formatter={(v) => [`${v}%`, 'Accuracy']} />
+                <Line type="monotone" dataKey="accuracy" stroke="#3b82f6" strokeWidth={2} dot={{ r: 4 }} />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
 
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg card-shadow">
           <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Dataset Usage</h2>
-          <div className="bg-gray-100 dark:bg-gray-700 h-64 flex items-center justify-center rounded-lg">
-            <p className="text-gray-500 dark:text-gray-400">Dataset Usage Chart</p>
+          <div className="h-64">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={datasetData}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="count" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
         </div>
       </div>

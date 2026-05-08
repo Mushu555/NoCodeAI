@@ -3,8 +3,7 @@
 import Layout from '@/components/Layout';
 import { useEffect, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+import apiFetch from '@/lib/apiFetch';
 
 export default function FeatureImportancePage() {
   const [models, setModels] = useState<any[]>([]);
@@ -12,12 +11,12 @@ export default function FeatureImportancePage() {
   const [importance, setImportance] = useState<Record<string, number> | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE}/models`).then((r) => r.json()).then(setModels).catch(() => setModels([]));
+    apiFetch('/models').then((r) => r.json()).then((d) => setModels(Array.isArray(d) ? d : [])).catch(() => setModels([]));
   }, []);
 
   async function loadImportance() {
     if (!selected) return alert('Select a model');
-    const res = await fetch(`${API_BASE}/models/${selected}/feature-importance`);
+    const res = await apiFetch(`/models/${selected}/feature-importance`);
     const data = await res.json();
     setImportance(data.feature_importance || null);
   }
@@ -35,7 +34,7 @@ export default function FeatureImportancePage() {
             <div className="flex space-x-2">
               <select value={selected ?? ''} onChange={(e) => setSelected(e.target.value)} className="p-2 rounded bg-white dark:bg-gray-700">
                 <option value="">Select model</option>
-                {models.map((m) => <option key={m.id} value={m.id}>{m.algorithm} ({m.id.slice(0,6)})</option>)}
+                {(Array.isArray(models) ? models : []).map((m) => <option key={m.id} value={m.id}>{m.algorithm} ({m.id.slice(0,6)})</option>)}
               </select>
               <button onClick={loadImportance} className="px-3 py-1 bg-gray-200 dark:bg-gray-700 rounded text-sm">Load</button>
             </div>

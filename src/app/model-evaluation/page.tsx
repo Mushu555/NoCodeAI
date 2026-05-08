@@ -3,8 +3,7 @@
 import Layout from '@/components/Layout';
 import { useEffect, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
-
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+import apiFetch from '@/lib/apiFetch';
 
 export default function ModelEvaluationPage() {
   const [models, setModels] = useState<any[]>([]);
@@ -12,12 +11,12 @@ export default function ModelEvaluationPage() {
   const [metrics, setMetrics] = useState<any | null>(null);
 
   useEffect(() => {
-    fetch(`${API_BASE}/models`).then((r) => r.json()).then(setModels).catch(() => setModels([]));
+    apiFetch('/models').then((r) => r.json()).then((d) => setModels(Array.isArray(d) ? d : [])).catch(() => setModels([]));
   }, []);
 
   async function evaluate() {
     if (!selected) return alert('Select a model');
-    const res = await fetch(`${API_BASE}/models/${selected}/evaluate`);
+    const res = await apiFetch(`/models/${selected}/evaluate`);
     const data = await res.json();
     setMetrics(data.metrics || null);
   }
@@ -31,7 +30,7 @@ export default function ModelEvaluationPage() {
           <div className="flex items-center gap-4">
             <select value={selected ?? ''} onChange={(e) => setSelected(e.target.value)} className="p-2 border rounded bg-white dark:bg-gray-700">
               <option value="">Select model</option>
-              {models.map((m) => <option key={m.id} value={m.id}>{m.algorithm} ({m.id.slice(0,6)})</option>)}
+              {(Array.isArray(models) ? models : []).map((m) => <option key={m.id} value={m.id}>{m.algorithm} ({m.id.slice(0,6)})</option>)}
             </select>
             <button onClick={evaluate} className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded">Evaluate</button>
           </div>
