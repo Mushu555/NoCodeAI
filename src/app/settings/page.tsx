@@ -1,6 +1,27 @@
+"use client";
+
 import Layout from '@/components/Layout';
+import { useEffect, useState } from 'react';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
 
 export default function SettingsPage() {
+  const [settings, setSettings] = useState<any>({ max_concurrent_jobs: 2, allow_public_datasets: false });
+
+  useEffect(() => {
+    fetch(`${API_BASE}/settings`).then((r) => r.json()).then(setSettings).catch(() => {});
+  }, []);
+
+  async function save() {
+    const fd = new FormData();
+    fd.append('max_concurrent_jobs', String(settings.max_concurrent_jobs));
+    fd.append('allow_public_datasets', String(settings.allow_public_datasets));
+    const res = await fetch(`${API_BASE}/settings`, { method: 'POST', body: fd });
+    const data = await res.json();
+    setSettings(data);
+    alert('Settings saved');
+  }
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -18,9 +39,7 @@ export default function SettingsPage() {
                 <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
                 <input type="email" defaultValue="john@example.com" className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700" />
               </div>
-              <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">
-                Save Changes
-              </button>
+              <button onClick={save} className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-lg">Save Changes</button>
             </div>
           </div>
 
@@ -47,9 +66,7 @@ export default function SettingsPage() {
                   <div className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full" style={{ width: '25%' }}></div>
                 </div>
               </div>
-              <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">
-                Clear Cache
-              </button>
+              <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-4 py-2 rounded-lg">Clear Cache</button>
             </div>
           </div>
 
@@ -58,7 +75,7 @@ export default function SettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-700 dark:text-gray-300">Enable API Access</span>
-                <input type="checkbox" defaultChecked className="rounded" />
+                <input type="checkbox" checked={!!settings.allow_public_datasets} onChange={(e) => setSettings(s => ({...s, allow_public_datasets: e.target.checked}))} className="rounded" />
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm text-gray-700 dark:text-gray-300">Webhook Notifications</span>

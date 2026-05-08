@@ -1,6 +1,47 @@
+"use client";
+
 import Layout from '@/components/Layout';
+import { useEffect, useState } from 'react';
+
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
 
 export default function AutoMLPage() {
+  const [datasets, setDatasets] = useState<any[]>([]);
+  const [datasetId, setDatasetId] = useState<string | null>(null);
+  const [jobId, setJobId] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch(`${API_BASE}/datasets`).then((r) => r.json()).then(setDatasets).catch(() => setDatasets([]));
+  }, []);
+
+  useEffect(() => {
+    if (!jobId) return;
+    let mounted = true;
+    const poll = async () => {
+      try {
+        const s = await (await fetch(`${API_BASE}/train/${jobId}/status`)).json();
+        if (!mounted) return;
+        setStatus(s.status);
+        if (s.status !== 'completed') setTimeout(poll, 1000);
+      } catch (err) {}
+    };
+    poll();
+    return () => { mounted = false; };
+  }, [jobId]);
+
+  async function runAutoML() {
+    if (!datasetId) return alert('Select a dataset');
+    const fd = new FormData();
+    fd.append('dataset_id', datasetId);
+    fd.append('algorithm', 'automl');
+    fd.append('epochs', '1');
+    const res = await fetch(`${API_BASE}/train`, { method: 'POST', body: fd });
+    const data = await res.json();
+    setJobId(data.job_id);
+    setStatus('queued');
+  }
+
   return (
     <Layout>
       <div className="space-y-6">
@@ -8,10 +49,14 @@ export default function AutoMLPage() {
 
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg card-shadow">
           <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">One-Click AutoML</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-6">Automatically find the best model for your dataset.</p>
-          <button className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-6 py-3 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">
-            Run AutoML
-          </button>
+          <div className="flex gap-4 items-center">
+            <select value={datasetId ?? ''} onChange={(e) => setDatasetId(e.target.value)} className="p-2 border rounded bg-white dark:bg-gray-700">
+              <option value="">Select dataset</option>
+              {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select>
+            <button onClick={runAutoML} className="bg-gradient-to-r from-cyan-400 to-blue-500 text-white px-6 py-3 rounded-lg">Run AutoML</button>
+            <div className="text-sm text-gray-600">Status: {status ?? 'idle'}</div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

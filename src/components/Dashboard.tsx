@@ -1,3 +1,6 @@
+"use client";
+
+import { useRouter } from 'next/navigation';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
 const stats = [
@@ -29,6 +32,7 @@ const recentActivity = [
 ];
 
 export default function Dashboard() {
+  const router = useRouter();
   return (
     <div className="space-y-6">
       <div>
@@ -70,9 +74,9 @@ export default function Dashboard() {
         <div className="bg-white dark:bg-gray-800 p-6 rounded-lg card-shadow">
           <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">Quick Start</h2>
           <div className="space-y-3">
-            <button className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Upload Dataset</button>
-            <button className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Create Model</button>
-            <button className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Run AutoML</button>
+            <button type="button" onClick={() => router.push('/dataset-upload')} className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Upload Dataset</button>
+            <button type="button" onClick={() => router.push('/model-training')} className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Create Model</button>
+            <button type="button" onClick={() => router.push('/automl')} className="w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-white py-3 px-4 rounded-lg hover:from-cyan-500 hover:to-blue-600 transition-all">Run AutoML</button>
           </div>
         </div>
 
