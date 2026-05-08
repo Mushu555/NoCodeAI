@@ -1,7 +1,7 @@
 <<<<<<< HEAD
-# LowCodeAI
+# NoCodeAI
 =======
-# LowCodeAI
+# NoCodeAI
 
 A modern, responsive Low-Code/No-Code AI Platform for building, training, and evaluating machine learning models without coding.
 
